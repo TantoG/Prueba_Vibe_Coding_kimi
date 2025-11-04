@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecuación de la Recta - Aprendizaje Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'edu-blue': '#2563EB',
+                        'edu-gray': '#374151',
+                        'edu-success': '#059669',
+                        'edu-error': '#DC2626',
+                        'edu-warning': '#D97706'
+                    },
+                    fontFamily: {
+                        'heading': ['Inter', 'sans-serif'],
+                        'body': ['Source Sans Pro', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .math-formula {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+        .interactive-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .slider-container {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover {
+            color: #2563EB;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="font-body bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-2xl text-edu-blue mr-3"></i>
+                    <h1 class="text-xl font-heading font-bold text-edu-gray">Ecuación de la Recta</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="nav-link text-edu-gray hover:text-edu-blue font-medium">Inicio</a>
+                    <a href="graficos.html" class="nav-link text-edu-gray hover:text-edu-blue font-medium">Gráficos</a>
+                    <a href="ejercicios.html" class="nav-link text-edu-gray hover:text-edu-blue font-medium">Ejercicios</a>
+                </nav>
+                <div class="md:hidden">
+                    <button class="text-edu-gray hover:text-edu-blue">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl lg:text-5xl font-heading font-bold mb-6">
+                        Domina la Ecuación de la Recta
+                    </h2>
+                    <p class="text-xl mb-8 text-blue-100">
+                        Aprende desde lo más básico con gráficos interactivos, calculadoras en tiempo real y ejercicios guiados. 
+                        Perfecto para estudiantes de secundaria técnica.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="scrollToCalculator()" class="bg-white text-edu-blue px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+                            Comenzar Ahora
+                        </button>
+                        <a href="graficos.html" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-edu-blue transition-colors text-center">
+                            Ver Gráficos
+                        </a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <img src="resources/hero-math.jpg" alt="Visualización matemática de ecuación de recta" class="rounded-lg shadow-2xl w-full h-auto">
+                    <div class="absolute inset-0 bg-black bg-opacity-20 rounded-lg"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conceptos Básicos -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-heading font-bold text-edu-gray mb-4">Conceptos Fundamentales</h3>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Antes de trabajar con ecuaciones de recta, necesitas entender el sistema de coordenadas cartesianas.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-blue rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-crosshairs text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-3">Sistema de Coordenadas</h4>
+                    <p class="text-gray-600 mb-4">
+                        El plano cartesiano está formado por dos ejes perpendiculares: el eje X (horizontal) y el eje Y (vertical).
+                    </p>
+                    <div class="math-formula">
+                        Punto P = (x, y)
+                    </div>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-success rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-3">Pendiente (m)</h4>
+                    <p class="text-gray-600 mb-4">
+                        La pendiente mide la inclinación de una recta. Se calcula como el cambio en y dividido por el cambio en x.
+                    </p>
+                    <div class="math-formula">
+                        m = (y₂ - y₁) / (x₂ - x₁)
+                    </div>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-warning rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-arrows-alt-v text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-3">Ordenada (b)</h4>
+                    <p class="text-gray-600 mb-4">
+                        La ordenada al origen es el punto donde la recta cruza el eje Y. Se representa con la letra b.
+                    </p>
+                    <div class="math-formula">
+                        Punto (0, b)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculadora Interactiva -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-heading font-bold text-edu-gray mb-4">Calculadora Interactiva</h3>
+                <p class="text-lg text-gray-600">
+                    Experimenta con diferentes valores de pendiente (m) y ordenada (b) para ver cómo cambia la recta.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Panel de Control -->
+                <div class="interactive-card p-8">
+                    <h4 class="text-2xl font-heading font-semibold text-edu-gray mb-6">Parámetros de la Recta</h4>
+                    
+                    <!-- Control de Pendiente -->
+                    <div class="slider-container">
+                        <label class="block text-sm font-medium text-edu-gray mb-2">
+                            Pendiente (m): <span id="slope-value" class="font-mono text-edu-blue">1</span>
+                        </label>
+                        <input type="range" id="slope-slider" min="-5" max="5" step="0.1" value="1" 
+                               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>-5</span>
+                            <span>0</span>
+                            <span>5</span>
+                        </div>
+                    </div>
+
+                    <!-- Control de Ordenada -->
+                    <div class="slider-container">
+                        <label class="block text-sm font-medium text-edu-gray mb-2">
+                            Ordenada (b): <span id="intercept-value" class="font-mono text-edu-blue">0</span>
+                        </label>
+                        <input type="range" id="intercept-slider" min="-10" max="10" step="0.5" value="0" 
+                               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>-10</span>
+                            <span>0</span>
+                            <span>10</span>
+                        </div>
+                    </div>
+
+                    <!-- Ecuación Actual -->
+                    <div class="mt-8 p-4 bg-white rounded-lg border-2 border-edu-blue">
+                        <h5 class="text-sm font-medium text-edu-gray mb-2">Ecuación Actual:</h5>
+                        <div id="current-equation" class="text-2xl font-mono text-edu-blue text-center">
+                            y = 1x + 0
+                        </div>
+                    </div>
+
+                    <!-- Información Adicional -->
+                    <div class="mt-6 grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-blue-50 rounded-lg">
+                            <div class="text-sm text-gray-600">Ángulo</div>
+                            <div id="angle-display" class="text-lg font-mono text-edu-blue">45°</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 rounded-lg">
+                            <div class="text-sm text-gray-600">Intersección Y</div>
+                            <div id="y-intercept-display" class="text-lg font-mono text-edu-success">(0, 0)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico -->
+                <div class="interactive-card p-8">
+                    <h4 class="text-2xl font-heading font-semibold text-edu-gray mb-6">Visualización Gráfica</h4>
+                    <div id="graph-container" class="w-full h-96 bg-white rounded-lg border border-gray-200"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tipos de Ecuaciones -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-heading font-bold text-edu-gray mb-4">Formas de la Ecuación de la Recta</h3>
+                <p class="text-lg text-gray-600">
+                    Existen diferentes formas de expresar la ecuación de una recta, cada una con sus ventajas.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="interactive-card p-6">
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-4">Forma Pendiente-Ordenada</h4>
+                    <div class="math-formula text-center">
+                        y = mx + b
+                    </div>
+                    <p class="text-gray-600 mb-4">
+                        La forma más común. Directamente muestra la pendiente (m) y la ordenada (b).
+                    </p>
+                    <div class="text-sm text-edu-blue">
+                        <strong>Útil para:</strong> Graficar rápidamente, identificar pendiente e intersección.
+                    </div>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-4">Forma Punto-Pendiente</h4>
+                    <div class="math-formula text-center">
+                        y - y₁ = m(x - x₁)
+                    </div>
+                    <p class="text-gray-600 mb-4">
+                        Útil cuando conoces un punto (x₁, y₁) y la pendiente m.
+                    </p>
+                    <div class="text-sm text-edu-blue">
+                        <strong>Útil para:</strong> Encontrar ecuación dado un punto y pendiente.
+                    </div>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <h4 class="text-xl font-heading font-semibold text-edu-gray mb-4">Forma General</h4>
+                    <div class="math-formula text-center">
+                        Ax + By + C = 0
+                    </div>
+                    <p class="text-gray-600 mb-4">
+                        Forma estándar que puede representar cualquier recta, incluyendo verticales.
+                    </p>
+                    <div class="text-sm text-edu-blue">
+                        <strong>Útil para:</strong> Cálculos algebraicos, rectas verticales.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-edu-gray text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-chart-line text-2xl text-blue-400 mr-3"></i>
+                    <h3 class="text-xl font-heading font-bold">Ecuación de la Recta</h3>
+                </div>
+                <p class="text-gray-400 mb-6">
+                    Recurso educativo interactivo para estudiantes de secundaria técnica.
+                </p>
+                <div class="border-t border-gray-600 pt-6">
+                    <p class="text-gray-400 text-sm">
+                        © 2024 - Plataforma de Aprendizaje Matemático. Todos los derechos reservados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

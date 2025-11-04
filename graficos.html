@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos Interactivos - Ecuación de la Recta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'edu-blue': '#2563EB',
+                        'edu-gray': '#374151',
+                        'edu-success': '#059669',
+                        'edu-error': '#DC2626',
+                        'edu-warning': '#D97706'
+                    },
+                    fontFamily: {
+                        'heading': ['Inter', 'sans-serif'],
+                        'body': ['Source Sans Pro', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .interactive-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .control-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 8px 0;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover {
+            color: #2563EB;
+            transform: translateY(-1px);
+        }
+        .point-draggable {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .point-draggable:hover {
+            transform: scale(1.1);
+        }
+        .math-display {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body class="font-body bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-2xl text-edu-blue mr-3"></i>
+                    <h1 class="text-xl font-heading font-bold text-edu-gray">Gráficos Interactivos</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-edu-gray hover:text-edu-blue font-medium">Inicio</a>
+                    <a href="#graficos" class="nav-link text-edu-blue font-medium">Gráficos</a>
+                    <a href="ejercicios.html" class="nav-link text-edu-gray hover:text-edu-blue font-medium">Ejercicios</a>
+                </nav>
+                <div class="md:hidden">
+                    <button class="text-edu-gray hover:text-edu-blue">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Panel de Control Principal -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-heading font-bold text-edu-gray mb-4">Explorador de Gráficos</h2>
+                <p class="text-lg text-gray-600">
+                    Arrastra los puntos en el gráfico o ajusta los controles para explorar diferentes rectas.
+                </p>
+            </div>
+
+            <!-- Controles Rápidos -->
+            <div class="grid md:grid-cols-4 gap-4 mb-8">
+                <button onclick="resetGraph()" class="control-panel text-center hover:bg-blue-50 cursor-pointer">
+                    <i class="fas fa-undo text-edu-blue text-xl mb-2"></i>
+                    <div class="text-sm font-medium text-edu-gray">Resetear</div>
+                </button>
+                <button onclick="generateRandomLine()" class="control-panel text-center hover:bg-green-50 cursor-pointer">
+                    <i class="fas fa-random text-edu-success text-xl mb-2"></i>
+                    <div class="text-sm font-medium text-edu-gray">Aleatorio</div>
+                </button>
+                <button onclick="exportCurrentGraph()" class="control-panel text-center hover:bg-purple-50 cursor-pointer">
+                    <i class="fas fa-download text-purple-600 text-xl mb-2"></i>
+                    <div class="text-sm font-medium text-edu-gray">Exportar</div>
+                </button>
+                <button onclick="shareGraph()" class="control-panel text-center hover:bg-orange-50 cursor-pointer">
+                    <i class="fas fa-share-alt text-orange-600 text-xl mb-2"></i>
+                    <div class="text-sm font-medium text-edu-gray">Compartir</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Área Principal de Gráficos -->
+    <section id="graficos" class="py-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-4 gap-8">
+                <!-- Panel de Control Lateral -->
+                <div class="lg:col-span-1">
+                    <div class="interactive-card p-6 sticky top-24">
+                        <h3 class="text-xl font-heading font-semibold text-edu-gray mb-6">Controles</h3>
+                        
+                        <!-- Modo de Interacción -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-edu-gray mb-3">Modo de Interacción</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="radio" name="interaction-mode" value="points" checked class="mr-2 text-edu-blue">
+                                    <span class="text-sm">Arrastrar Puntos</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="interaction-mode" value="sliders" class="mr-2 text-edu-blue">
+                                    <span class="text-sm">Controles Deslizantes</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Coordenadas de Puntos -->
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-edu-gray mb-3">Punto A</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-xs text-gray-600">X:</label>
+                                    <input type="number" id="point-ax" value="-2" step="0.5" 
+                                           class="w-full px-2 py-1 text-sm border rounded math-display">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-600">Y:</label>
+                                    <input type="number" id="point-ay" value="3" step="0.5" 
+                                           class="w-full px-2 py-1 text-sm border rounded math-display">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-edu-gray mb-3">Punto B</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-xs text-gray-600">X:</label>
+                                    <input type="number" id="point-bx" value="4" step="0.5" 
+                                           class="w-full px-2 py-1 text-sm border rounded math-display">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-600">Y:</label>
+                                    <input type="number" id="point-by" value="-1" step="0.5" 
+                                           class="w-full px-2 py-1 text-sm border rounded math-display">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controles Deslizantes -->
+                        <div id="slider-controls" class="mb-6 hidden">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-edu-gray mb-2">
+                                    Pendiente: <span id="manual-slope" class="font-mono text-edu-blue">-0.7</span>
+                                </label>
+                                <input type="range" id="slope-control" min="-5" max="5" step="0.1" value="-0.7" 
+                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-edu-gray mb-2">
+                                    Ordenada: <span id="manual-intercept" class="font-mono text-edu-blue">1.4</span>
+                                </label>
+                                <input type="range" id="intercept-control" min="-10" max="10" step="0.5" value="1.4" 
+                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <button onclick="updateFromPoints()" class="w-full bg-edu-blue text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Actualizar Gráfico
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Área de Gráfico -->
+                <div class="lg:col-span-3">
+                    <div class="interactive-card p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-heading font-semibold text-edu-gray">Plano Cartesiano Interactivo</h3>
+                            <div class="flex space-x-2">
+                                <button onclick="zoomIn()" class="p-2 text-gray-600 hover:text-edu-blue">
+                                    <i class="fas fa-search-plus"></i>
+                                </button>
+                                <button onclick="zoomOut()" class="p-2 text-gray-600 hover:text-edu-blue">
+                                    <i class="fas fa-search-minus"></i>
+                                </button>
+                                <button onclick="resetZoom()" class="p-2 text-gray-600 hover:text-edu-blue">
+                                    <i class="fas fa-expand-arrows-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="main-graph" class="w-full h-96 bg-white rounded-lg border border-gray-200 mb-4"></div>
+                        
+                        <!-- Información Calculada -->
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h5 class="text-sm font-medium text-edu-gray mb-2">Pendiente (m)</h5>
+                                <div id="calculated-slope" class="text-2xl font-mono text-edu-blue">-0.7</div>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h5 class="text-sm font-medium text-edu-gray mb-2">Ordenada (b)</h5>
+                                <div id="calculated-intercept" class="text-2xl font-mono text-edu-success">1.4</div>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h5 class="text-sm font-medium text-edu-gray mb-2">Ángulo</h5>
+                                <div id="calculated-angle" class="text-2xl font-mono text-purple-600">35.5°</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ejemplos Predefinidos -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-heading font-bold text-edu-gray mb-4">Ejemplos Predefinidos</h3>
+                <p class="text-gray-600">Haz clic en cualquier ejemplo para cargarlo en el gráfico</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div onclick="loadExample(1, 0)" class="interactive-card p-4 cursor-pointer">
+                    <div class="text-center">
+                        <div class="math-display mb-2">y = x</div>
+                        <div class="text-sm text-gray-600">Pendiente positiva</div>
+                        <div class="text-xs text-edu-blue mt-1">Ángulo: 45°</div>
+                    </div>
+                </div>
+
+                <div onclick="loadExample(-1, 5)" class="interactive-card p-4 cursor-pointer">
+                    <div class="text-center">
+                        <div class="math-display mb-2">y = -x + 5</div>
+                        <div class="text-sm text-gray-600">Pendiente negativa</div>
+                        <div class="text-xs text-edu-blue mt-1">Ángulo: 135°</div>
+                    </div>
+                </div>
+
+                <div onclick="loadExample(0, 3)" class="interactive-card p-4 cursor-pointer">
+                    <div class="text-center">
+                        <div class="math-display mb-2">y = 3</div>
+                        <div class="text-sm text-gray-600">Recta horizontal</div>
+                        <div class="text-xs text-edu-blue mt-1">Ángulo: 0°</div>
+                    </div>
+                </div>
+
+                <div onclick="loadExample(2, -4)" class="interactive-card p-4 cursor-pointer">
+                    <div class="text-center">
+                        <div class="math-display mb-2">y = 2x - 4</div>
+                        <div class="text-sm text-gray-600">Pendiente empinada</div>
+                        <div class="text-xs text-edu-blue mt-1">Ángulo: 63.4°</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Herramientas Avanzadas -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-heading font-bold text-edu-gray mb-4">Herramientas Avanzadas</h3>
+                <p class="text-gray-600">Explora relaciones entre rectas y propiedades matemáticas</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-blue rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-arrows-alt-h text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-heading font-semibold text-edu-gray mb-3">Rectas Paralelas</h4>
+                    <p class="text-gray-600 mb-4">
+                        Las rectas paralelas tienen la misma pendiente. Explora cómo cambiar la ordenada afecta su posición.
+                    </p>
+                    <button onclick="showParallelLines()" class="w-full bg-edu-blue text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Ver Ejemplo
+                    </button>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-success rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-times text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-heading font-semibold text-edu-gray mb-3">Rectas Perpendiculares</h4>
+                    <p class="text-gray-600 mb-4">
+                        Las rectas perpendiculares tienen pendientes que son recíprocas y opuestas.
+                    </p>
+                    <button onclick="showPerpendicularLines()" class="w-full bg-edu-success text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        Ver Ejemplo
+                    </button>
+                </div>
+
+                <div class="interactive-card p-6">
+                    <div class="w-12 h-12 bg-edu-warning rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-crosshairs text-white text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-heading font-semibold text-edu-gray mb-3">Intersección</h4>
+                    <p class="text-gray-600 mb-4">
+                        Encuentra el punto donde dos rectas se intersectan resolviendo el sistema de ecuaciones.
+                    </p>
+                    <button onclick="showIntersection()" class="w-full bg-edu-warning text-white py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors">
+                        Calcular
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-edu-gray text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-chart-line text-2xl text-blue-400 mr-3"></i>
+                    <h3 class="text-xl font-heading font-bold">Gráficos Interactivos</h3>
+                </div>
+                <p class="text-gray-400 mb-6">
+                    Herramienta avanzada para explorar ecuaciones de recta.
+                </p>
+                <div class="border-t border-gray-600 pt-6">
+                    <p class="text-gray-400 text-sm">
+                        © 2024 - Plataforma de Aprendizaje Matemático. Todos los derechos reservados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="graph.js"></script>
+</body>
+</html>
